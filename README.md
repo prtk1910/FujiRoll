@@ -1,4 +1,6 @@
-# Fuji Roll for macOS
+# Fuji Roll for macOS and iPhone
+
+**[Build and install the iPhone app](ios/README.md)** · The native app connects directly to the camera. The Mac importer below is optional.
 
 Browse Fujifilm camera thumbnails over Wi-Fi, select JPEGs by capture date or individually, and import them to a Mac folder. No cloud account required.
 

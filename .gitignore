@@ -10,3 +10,15 @@
 !server.py
 !test_picker.py
 !test_formats.js
+
+# iOS source allowlist. Keep local signing data, builds and imports private.
+!/ios/
+/ios/*
+!/ios/App.swift
+!/ios/bridge.h
+!/ios/camera.c
+!/ios/Info.plist
+!/ios/build.sh
+!/ios/README.md
+!/ios/FujiLicense.txt
+!/ios/PictLicense.txt

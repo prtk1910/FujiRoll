@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Fuji Roll</string>
+	<key>CFBundleExecutable</key>
+	<string>FujiRoll</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.fujiroll.camera</string>
+	<key>CFBundleName</key>
+	<string>FujiRoll</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.2</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>iPhoneOS</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>3</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>17.0</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Browse and import JPEGs directly from your Fujifilm camera over Wi-Fi.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save selected JPEGs to your photo library.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+</dict>
+</plist>
