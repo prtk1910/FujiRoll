@@ -1,0 +1,11 @@
+*
+!.gitignore
+!README.md
+!Setup.command
+!Import.command
+!Share.command
+!build.sh
+!index.html
+!pull.c
+!server.py
+!test_picker.py
