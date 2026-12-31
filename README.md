@@ -30,6 +30,4 @@ Requires Python 3. Rebuild the Mac helper with sh build.sh using CMake, pkg-conf
 
 Mac startup: double-click Import.command. Before browsing, click Choose folder to change the destination. The choice persists in destination.json. Existing files stay in their original folder. Gallery and duplicate checks follow the current destination. Select Photos inside FujiTransfer to return to the default. Stop the server with Control-C before switching to Share.command.
 
-## Formats
-
-JPEG is the default. RAW lists separate .RAF objects advertised by the camera. JPEG + RAW requires both formats with matching capture timestamp and filename stem. Changing formats clears selections. Saved files are skipped individually. RAW support is experimental and has only been tested with simulated selections. Some cameras only expose JPEGs over wireless communication even when shooting RAW + JPEG. Use a card reader if the RAF originals are unavailable. Run node test_formats.js to check selection logic.
+Wi-Fi import supports JPEG only. Use a card reader for RAW originals.

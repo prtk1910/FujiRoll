@@ -13,37 +13,16 @@ select,.light{background:#e3e6dc;color:#162922;border:none}
 #msg{margin:12px 0}h2{font:32px Georgia}
 </style>
 <div id="dest" hidden style="margin:20px 0;overflow-wrap:anywhere"><small>Import to <strong id="path"></strong></small> <button class="light" id="folder">Choose folder…</button></div>
-<button id="scan">Browse camera</button> <button class="light" id="cancel" hidden>Stop</button>
+<button id="scan">Browse JPEGs</button> <button class="light" id="cancel" hidden>Stop</button>
 <p id="msg" role="status"></p>
 <section hidden id="picker">
-<small id="formats"></small><nav><select id="format" aria-label="Import format"><option value="jpg">JPEG</option><option value="raf">RAW</option><option value="both">JPEG + RAW</option></select><select aria-label="Capture date" id="day"></select><button class="light" id="batch">Select day</button><button id="clear" class="light">Clear</button><button id="save">Import selected</button></nav>
+<nav><select aria-label="Capture date" id="day"></select><button class="light" id="batch">Select day</button><button id="clear" class="light">Clear</button><button id="save">Import selected</button></nav>
 <div id="grid"></div></section>
 <h2>Saved on Mac</h2><p id="total"></p><main></main>
 <script>
 const $=id=>document.getElementById(id), chosen=new Set()
 let phase='idle',files=[],saved=[],prev='',last='',busy=false
 function date(f){return /^\d{8}/.test(f)?f.slice(0,4)+'-'+f.slice(4,6)+'-'+f.slice(6,8):'Undated'}
-let catalog=[],pairs=new Map()
-function filterFormats(){
- const mode=$('format').value, groups=new Map()
- for(const f of catalog){
-  const id=f.replace(/_(JPG|RAF)\.(jpg|raf)$/i,'')
-  if(!groups.has(id))groups.set(id,{})
-  groups.get(id)[f.slice(-3)]=f
- }
- pairs.clear()
- for(const {jpg,raf} of groups.values()){
-  if(mode==='both' && jpg && raf)pairs.set(jpg,[jpg,raf])
-  else if(mode==='jpg' && jpg)pairs.set(jpg,[jpg])
-  else if(mode==='raf' && raf)pairs.set(raf,[raf])
- }
- files=[...pairs.keys()]
- const raw=catalog.filter(f=>f.endsWith('.raf')).length
- $('formats').textContent=raw?raw+' RAW files · JPEG + RAW shows matched pairs only':phase==='ready'?'No RAW files exposed over Wi-Fi. Use an SD card reader for RAF originals.':'Checking for RAW files…'
-}
-function complete(f){return pairs.get(f).every(n=>saved.includes(n))}
-function selection(){return [...chosen].flatMap(f=>pairs.get(f)||[]).filter(n=>!saved.includes(n))}
-$('format').onchange=()=>{chosen.clear();$('grid').replaceChildren();render()}
 function visible(){return files.filter(f=>!$('day').value||date(f)===$('day').value)}
 function mark(){
  for(let b of $('grid').children){
@@ -56,7 +35,6 @@ function mark(){
  $('batch').disabled=phase!=='ready'||!$('day').value
 }
 function render(){
- filterFormats()
  let d=$('day'),v=d.value
  d.replaceChildren(new Option('All dates · '+files.length,''))
  let counts={}
@@ -67,7 +45,7 @@ function render(){
  const nodes=visible().map(f=>{
  if(existing.has(f))return existing.get(f)
  let b=document.createElement('button'),i=new Image()
- b.className='tile';b.value=f;b.disabled=complete(f);b.title=f
+ b.className='tile';b.value=f;b.disabled=saved.includes(f);b.title=f
  i.loading='lazy';i.alt='No preview';i.src='thumb/'+f
  b.append(i,document.createTextNode(' '));b.onclick=()=>{chosen.has(f)?chosen.delete(f):chosen.add(f);mark()}
  return b})
@@ -75,7 +53,7 @@ function render(){
  mark()
 }
 $('day').onchange=render
-$('batch').onclick=()=>{for(let f of visible())if(!complete(f))chosen.add(f);mark()}
+$('batch').onclick=()=>{for(let f of visible())if(!saved.includes(f))chosen.add(f);mark()}
 $('clear').onclick=()=>{chosen.clear();mark()}
 async function refresh(){
  if(busy)return
@@ -87,17 +65,17 @@ async function refresh(){
  $('scan').hidden=p!=='idle';$('cancel').hidden=p==='idle';$('cancel').disabled=p==='stopping'
  $('picker').hidden=p==='idle'||p==='saving'||p==='stopping'
  if(p==='idle')chosen.clear()
- phase=p;catalog=c.sort().reverse();saved=a
+ phase=p;files=c.sort().reverse();saved=a
  let sig=JSON.stringify([p,c,a])
  if(sig!==prev){prev=sig;render()}
  if(last!==JSON.stringify(a)){
- last=JSON.stringify(a);$('total').textContent=a.length+' files'
- document.querySelector('main').replaceChildren(...a.map(f=>{let link=document.createElement('a'),i=new Image();link.href=f;if(f.endsWith('.raf')){link.download=f;link.textContent='RAW ↓ '+f.split('_')[1];return link}i.src=f;i.loading='lazy';i.alt=f;link.append(i);return link}))
+ last=JSON.stringify(a);$('total').textContent=a.length+' JPEGs'
+ document.querySelector('main').replaceChildren(...a.map(f=>{let link=document.createElement('a'),i=new Image();link.href=i.src=f;i.loading='lazy';i.alt=f;link.append(i);return link}))
  }
  }catch{$('msg').textContent='Reconnect to the Mac.'}finally{busy=false}
 }
 for(let id of ['scan','cancel','save'])$(id).onclick=async()=>{
- let r=await fetch(id==='cancel'?'stop':id,{method:'POST',headers:{'X-Import':'1'},body:JSON.stringify(selection())})
+ let r=await fetch(id==='cancel'?'stop':id,{method:'POST',headers:{'X-Import':'1'},body:JSON.stringify([...chosen])})
  if(!r.ok)alert('Camera session changed. Refresh and try again.')
  refresh()
 }
