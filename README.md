@@ -6,6 +6,10 @@ Browse Fujifilm camera thumbnails over Wi-Fi, select JPEGs by capture date or in
 
 **Experimental compatibility** — JPEG transfer tested on one X-T10. Thumbnail browsing has also been tested on the X-T10. Other cameras offering the same legacy Fujifilm Wireless Communication protocol may work. Bluetooth pairing, XApp-only cameras and video are outside this version. No camera serial number or personal Wi-Fi credentials are required.
 
+<p align="center">
+  <a href="screenshots/iphone-saved.png"><img src="screenshots/iphone-saved.png" width="280" alt="Fuji Roll on iPhone showing the Saved tab, date filter, Save All to Photos button and one JPEG preview"></a>
+</p>
+
 ## Install on macOS
 
 Install Xcode Command Line Tools and Homebrew first. While online, run
