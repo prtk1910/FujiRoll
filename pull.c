@@ -27,11 +27,14 @@ int main(void){
   int h=fuji_to_oh(r,i);
   struct PtpObjectInfo o={0};
   if(h==-1 || ptp_get_object_info(r,h,&o)) return 5;
-  if(o.obj_format!=PTP_OF_JPEG) continue;
+  o.filename[sizeof o.filename-1]=0;
+  char *ext=strrchr(o.filename,'.');
+  int raw=ext && !strcasecmp(ext,".raf");
+  if(!raw && o.obj_format!=PTP_OF_JPEG) continue;
   char name[160];
   snprintf(name,sizeof name,"%.31s_%.63s",o.date_created,o.filename);
   for(char *p=name;*p;p++) if(!isalnum((unsigned char)*p)&&*p!='-') *p='_';
-  strcat(name,".jpg");
+  strcat(name,raw?".raf":".jpg");
   char path[200];
   snprintf(path,sizeof path,".fuji-roll-thumbs/%s",name);
   if(access(path,F_OK)){
@@ -65,7 +68,9 @@ int main(void){
   if(!f) return 6;
   int rc=fuji_download_file(r,h,chunk,f);
   rewind(f);
-  int valid=fgetc(f)==255 && fgetc(f)==216;
+  unsigned char header[16]={0};
+  size_t size=fread(header,1,sizeof header,f);
+  int valid=size==16 && (strstr(name,".raf") ? !memcmp(header,"FUJIFILMCCD-RAW ",16) : header[0]==255 && header[1]==216);
   if(fclose(f)||rc||!valid||rename(".fuji-roll-part",name)) return 7;
  }
  ptp_report_error(r,"Done",0);

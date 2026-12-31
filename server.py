@@ -19,7 +19,7 @@ def destination(folder):
  stop=photos/'.fuji-roll-stop'
 destination(photos)
 def choose():
- result=sp.run(['osascript','-e','tell application "Finder" to activate','-e','tell application "Finder" to return POSIX path of (choose folder with prompt "Import Fuji Roll JPEGs into this folder")'],capture_output=True,text=True)
+ result=sp.run(['osascript','-e','tell application "Finder" to activate','-e','tell application "Finder" to return POSIX path of (choose folder with prompt "Import Fuji Roll photos into this folder")'],capture_output=True,text=True)
  if result.returncode:
   if '-128' in result.stderr: return
   raise OSError(result.stderr)
@@ -32,12 +32,12 @@ def choose():
  tmp.replace(config)
  destination(folder)
 def imported(name):
- return re.fullmatch(r'[\w-]+_JPG\.jpg',name,re.I) and not (photos/name).is_symlink()
+ return re.fullmatch(r'[\w-]+_(?:JPG\.jpg|RAF\.raf)',name,re.I) and not (photos/name).is_symlink()
 
 def sync():
  global status,phase,proc
  try:
-  before=len(list(photos.glob('*.jpg')))
+  before=sum(imported(p.name) is True for p in photos.glob('*'))
   with open(root/'transfer.log','w') as log:
    with sp.Popen([root/'pull'],cwd=photos,stdin=sp.PIPE,stdout=log,stderr=sp.PIPE,text=True) as p:
     proc=p
@@ -58,8 +58,8 @@ def sync():
        if line.startswith('Saving'): status=line.strip()
      rc=p.wait()
     finally: timer.cancel()
-  n=len(list(photos.glob('*.jpg')))-before
-  status=f'{n} new JPEGs imported' if not rc else {2:'Cannot reach camera. Join its Wi-Fi and retry.',3:'Pairing failed. Restart Wireless Communication and accept FujiRoll.'}.get(rc,f'Import interrupted ({rc}). {n} saved. Reconnect and retry.')
+  n=sum(imported(p.name) is True for p in photos.glob('*'))-before
+  status=f'{n} new files imported' if not rc else {2:'Cannot reach camera. Join its Wi-Fi and retry.',3:'Pairing failed. Restart Wireless Communication and accept FujiRoll.'}.get(rc,f'Import interrupted ({rc}). {n} saved. Reconnect and retry.')
  except Exception as e: status=str(e)
  finally:
   with guard:
@@ -82,10 +82,10 @@ class Handler(http.BaseHTTPRequestHandler):
   name=self.path[len(key):]
   if not name: return self.send((root/'index.html').read_bytes(),'text/html; charset=utf-8')
   if name=='folder': return self.send(json.dumps(str(photos) if self.client_address[0]=='127.0.0.1' else None).encode())
-  if name=='state': return self.send(json.dumps([status,phase,catalog,sorted([p.name for p in photos.glob('*.jpg') if imported(p.name)],reverse=True)]).encode())
-  if name.startswith('thumb/') and re.fullmatch(r'[\w-]+\.jpg',name[6:]) and (thumbs/name[6:]).is_file():
+  if name=='state': return self.send(json.dumps([status,phase,catalog,sorted([p.name for p in photos.glob('*') if imported(p.name)],reverse=True)]).encode())
+  if name.startswith('thumb/') and re.fullmatch(r'[\w-]+\.(?:jpg|raf)',name[6:]) and (thumbs/name[6:]).is_file():
    return self.send((thumbs/name[6:]).read_bytes(),'image/jpeg')
-  if imported(name) and (photos/name).is_file(): return self.send((photos/name).read_bytes(),'image/jpeg')
+  if imported(name) and (photos/name).is_file(): return self.send((photos/name).read_bytes(),'application/octet-stream' if name.endswith('.raf') else 'image/jpeg')
   self.send_error(404)
  def do_POST(self):
   global status,phase

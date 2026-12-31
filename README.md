@@ -2,7 +2,7 @@
 
 Browse Fujifilm camera thumbnails over Wi-Fi, select JPEGs by capture date or individually, and import them to a Mac folder. No cloud account required.
 
-**Experimental compatibility** — JPEG transfer tested on one X-T10. The picker has mock tests and needs further camera testing. Other cameras offering the same legacy Fujifilm Wireless Communication protocol may work. Bluetooth pairing, XApp-only cameras, video and RAW are outside this version. No camera serial number or personal Wi-Fi credentials are required.
+**Experimental compatibility** — JPEG transfer tested on one X-T10. Thumbnail browsing has also been tested on the X-T10. Other cameras offering the same legacy Fujifilm Wireless Communication protocol may work. Bluetooth pairing, XApp-only cameras and video are outside this version. No camera serial number or personal Wi-Fi credentials are required.
 
 ## Install on macOS
 
@@ -26,6 +26,10 @@ Double-click Import.command. Start Wireless Communication on the X-T10, join its
 
 After import, stop the server with Control-C in its Terminal. Rejoin trusted home Wi-Fi on both devices. Double-click Share.command and open the printed iPhone address in Safari. If .local fails, replace the hostname with the Mac's Wi-Fi IP, keeping the port and private path. Tap an image and long-press to save. Sharing uses unencrypted HTTP and anyone with the URL on the network can view photos and start imports. Stop with Control-C when done.
 
-Requires Python 3. Rebuild the Mac helper with sh build.sh using CMake, pkg-config, libusb and the included libfuji checkout. The 30-minute transfer timeout allows retrying a large card in batches. Original bulk import verified on X-T10. Picker pending hardware test.
+Requires Python 3. Rebuild the Mac helper with sh build.sh using CMake, pkg-config, libusb and the included libfuji checkout. The 30-minute transfer timeout allows retrying a large card in batches. Original bulk import verified on X-T10. Thumbnail browsing verified on X-T10.
 
 Mac startup: double-click Import.command. Before browsing, click Choose folder to change the destination. The choice persists in destination.json. Existing files stay in their original folder. Gallery and duplicate checks follow the current destination. Select Photos inside FujiTransfer to return to the default. Stop the server with Control-C before switching to Share.command.
+
+## Formats
+
+JPEG is the default. RAW lists separate .RAF objects advertised by the camera. JPEG + RAW requires both formats with matching capture timestamp and filename stem. Changing formats clears selections. Saved files are skipped individually. RAW support is experimental and has only been tested with simulated selections. Some cameras only expose JPEGs over wireless communication even when shooting RAW + JPEG. Use a card reader if the RAF originals are unavailable. Run node test_formats.js to check selection logic.
