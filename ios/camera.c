@@ -7,6 +7,7 @@
 #include <app.h>
 #include <signal.h>
 #include <unistd.h>
+#include <stdatomic.h>
 
 // Callbacks adapted from libfuji's CLI (see FujiLicense.txt).
 // Suppress protocol and camera details in the device console.
@@ -48,17 +49,25 @@ int camera_open(void){
  active=1;
  return cam->priv->num_objects;
 }
-int camera_item(int index,char *name,const char *cache){
+// File extension to save as, or NULL for anything that is not a JPEG or a movie.
+static const char *kind(const struct PtpObjectInfo *o){
+ const char *ext=strrchr(o->filename,'.');
+ if(ext&&!strcasecmp(ext,".raf"))return NULL;
+ if(o->obj_format==PTP_OF_MOV || (ext&&!strcasecmp(ext,".mov")))return "mov";
+ return o->obj_format==PTP_OF_JPEG ? "jpg" : NULL;
+}
+int camera_item(int index,char *name,const char *cache,unsigned *size){
  struct PtpRuntime *r=cam;
  int h=fuji_to_oh(r,index);
  struct PtpObjectInfo o={0};
  if(h==-1 || ptp_get_object_info(r,h,&o))return -1;
  o.filename[63]=0;
- char *ext=strrchr(o.filename,'.');
- if(o.obj_format!=PTP_OF_JPEG || (ext&&!strcasecmp(ext,".raf")))return 0;
+ const char *type=kind(&o);
+ if(!type)return 0;
+ *size=o.compressed_size;
  snprintf(name,160,"%.31s_%.63s",o.date_created,o.filename);
  for(char *p=name;*p;p++)if(!isalnum((unsigned char)*p)&&*p!='-')*p='_';
- strcat(name,".jpg");
+ strcat(name,".");strcat(name,type);
  char path[1024];
  snprintf(path,sizeof path,"%s/%s",cache,name);
  if(access(path,F_OK)){
@@ -75,14 +84,37 @@ int camera_item(int index,char *name,const char *cache){
  }
  return 1;
 }
-static int chunk(void *f,void *buf,unsigned len,unsigned offset,unsigned total){
- return offset>total || len>total-offset || ftell(f)!=offset || fwrite(buf,1,len,f)!=len;
+// fuji_download_file can return 0 after a failed or cancelled transfer, so count the bytes here.
+struct Save{FILE *f;unsigned long long done,total;};
+static atomic_int cancelled,percent;
+void camera_cancel(int on){cancelled=on;}
+int camera_progress(void){return percent;}
+static int chunk(void *arg,void *buf,unsigned len,unsigned offset,unsigned total){
+ struct Save *s=arg;
+ if(cancelled || offset>total || len>total-offset || s->done!=offset || fwrite(buf,1,len,s->f)!=len)return 1;
+ s->done+=len;s->total=total;
+ percent=(int)(s->done*100/total);
+ return 0;
+}
+static int valid(FILE *f,const char *type){
+ unsigned char h[16]={0};
+ rewind(f);
+ if(fread(h,1,sizeof h,f)!=sizeof h)return 0;
+ if(!strcmp(type,"mov")){
+  const char *atoms[]={"ftyp","moov","mdat","wide","free","skip"};
+  for(int i=0;i<6;i++)if(!memcmp(h+4,atoms[i],4))return 1;
+  return 0;
+ }
+ return h[0]==255&&h[1]==216;
 }
 int camera_save(int index,const char *path){
  FILE *f=fopen(path,"w+b");
  if(!f)return -1;
- int rc=fuji_download_file(cam,fuji_to_oh(cam,index),chunk,f);
- rewind(f);
- int ok=fgetc(f)==255&&fgetc(f)==216;
+ const char *type=strrchr(path,'.');
+ struct Save s={f,0,0};
+ percent=0;
+ int rc=fuji_download_file(cam,fuji_to_oh(cam,index),chunk,&s);
+ // A size of 0xffffffff means the real size does not fit in the protocol's 32 bits.
+ int ok=s.total&&s.done==s.total&&s.total!=0xffffffffu&&!fflush(f)&&type&&valid(f,type+1);
  return fclose(f)||rc||!ok;
 }

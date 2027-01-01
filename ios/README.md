@@ -1,6 +1,6 @@
 # Fuji Roll for iPhone · 1.2
 
-Browse JPEG previews and import selected photos directly from a Fujifilm X-T10 over Wi-Fi. Once installed, the app works without the Mac importer or an internet connection. The X-T10 is the tested model. Other cameras, RAW and video are unverified or unsupported.
+Browse previews and import selected JPEGs and movies (MOV) directly from a Fujifilm camera over Wi-Fi. Once installed, the app works without the Mac importer or an internet connection. JPEG import was tested on the X-T10, and movie import on the X-T20. Similar cameras that use the same Wireless Communication mode may work. RAW is not supported.
 
 ## Build on a Mac
 
@@ -28,12 +28,14 @@ The script compiles an arm64 device build and checks the archive. Its ad hoc sig
 
 Apple's [free provisioning profiles](https://developer.apple.com/support/compare-memberships/) expire after seven days. Re-sign before expiry if you need the app while travelling.
 
-## Transfer JPEGs
+## Transfer photos and movies
 
 1. Start **Wireless Communication** on the camera. Join the camera's Wi-Fi in iPhone Settings and stay connected even without internet access.
-2. Tap **Browse JPEGs**. Allow Local Network access and approve FujiRoll on the camera. Keep the app in the foreground.
-3. Select thumbnails as they appear. **Import** ends browsing after the current preview and downloads only the selection. While scanning, **Select shown** includes only images already discovered for the selected date. Wait for scanning to finish to select an entire day.
-4. Originals stay in **Files → On My iPhone → Fuji Roll**. In **Saved**, open one image to share it or copy it to Photos. Use **Save All to Photos** for the whole collection or choose a date for **Save Day to Photos**. Grant add-only Photos permission when prompted.
+2. Tap **Browse camera**. Allow Local Network access and approve FujiRoll on the camera. Keep the app in the foreground.
+3. Select thumbnails as they appear. **Import** ends browsing after the current preview and downloads only the selection. While scanning, **Select shown** includes only images already discovered for the selected date. Wait for scanning to finish to select an entire day. Use the type filter to leave movies out. **Stop** cancels the current file and keeps the ones already saved.
+4. Originals stay in **Files → On My iPhone → Fuji Roll**. In **Saved**, open one image to share it or copy it to Photos. Use **Save All to Photos** for the whole collection or choose a date or type for **Save Shown to Photos**. Grant add-only Photos permission when prompted.
+
+Movies transfer slowly over the camera's Wi-Fi, so use a card reader for long clips. Movies over 4 GB are refused because the protocol cannot report their size.
 
 Duplicate checks use camera timestamps and filenames. Version 1.2 tracks successful Photos exports locally. It cannot detect copies made before 1.2 or outside the app, or notice deletions from Photos. Keep your card originals until you verify the files.
 
